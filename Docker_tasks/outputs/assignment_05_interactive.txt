@@ -1,0 +1,18 @@
+heba@Haboosh:~/project_2_cellula_mlops/Docker_tasks$ docker create -it --name my-ubuntu ubuntu
+Unable to find image 'ubuntu:latest' locally
+latest: Pulling from library/ubuntu
+061e132f6062: Pull complete
+07873f573b71: Pull complete
+9598104fee80: Download complete
+Digest: sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+Status: Downloaded newer image for ubuntu:latest
+8450372140d4d69af2c606dae765cf5cb3f3bc82fef3cffee1141539568d98b3
+heba@Haboosh:~/project_2_cellula_mlops/Docker_tasks$ docker ps -a
+CONTAINER ID   IMAGE         COMMAND                  CREATED          STATUS                   PORTS     NAMES
+8450372140d4   ubuntu        "/bin/bash"              11 seconds ago   Created                            my-ubuntu
+b94e43ca3999   nginx         "/docker-entrypoint.…"   9 hours ago      Exited (0) 9 hours ago             web-9090
+cc16065a489d   nginx         "/docker-entrypoint.…"   9 hours ago      Exited (0) 9 hours ago             my-nginx
+0ae0237d0e78   hello-world   "/hello"                 3 days ago       Exited (0) 3 days ago              keen_goldstine
+7e40bcd151e6   hello-world   "/hello"                 3 days ago       Exited (0) 3 days ago              dazzling_lewin
+f43dcf036f56   hello-world   "/hello"                 3 days ago       Exited (0) 3 days ago              nostalgic_noyce
+8e3078b5b762   hello-world   "/hello"                 3 days ago       Exited (0) 3 days ago              sweet_wilson

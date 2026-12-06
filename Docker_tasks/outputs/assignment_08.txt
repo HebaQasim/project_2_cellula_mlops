@@ -1,0 +1,16 @@
+web-bind
+===== A folder on my machine with a text file =====
+<h1>Version 1 from my laptop</h1>
+===== Run nginx with the folder bind-mounted as its web root =====
+7e00577249cf92afecc6212db2401bd8231e6c7ecde20c33378184972a187a9c
+<h1>Version 1 from my laptop</h1>
+<h1>Version 1 from my laptop</h1>
+===== The mount in the container configuration =====
+[{"Type":"bind","Source":"/home/heba/project_2_cellula_mlops/Docker_tasks/site","Destination":"/usr/share/nginx/html","Mode":"","RW":true,"Propagation":"rprivate"}]
+===== Change the file on my machine =====
+===== The container sees the change without a restart =====
+<h1>Version 2, edited on my laptop</h1>
+<h1>Version 2, edited on my laptop</h1>
+===== Remove the container: the file stays in my folder =====
+web-bind
+<h1>Version 2, edited on my laptop</h1>

@@ -1,0 +1,164 @@
+===== The folder and its size =====
+.
+..
+.dockerignore
+.env
+.git
+.venv
+Dockerfile
+__pycache__
+app.py
+notes.tmp
+requirements.txt
+19M	assignment_12
+===== The .dockerignore file =====
+# Virtual environments
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Git metadata
+.git/
+.gitignore
+
+# Temporary files and logs
+*.tmp
+*.log
+
+# Secrets
+.env===== Build WITHOUT .dockerignore (moved away for this build only) =====
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 190B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.10.22-slim
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 ...
+
+#5 [1/5] FROM docker.io/library/python:3.10.22-slim@sha256:6ff506466f8b1e981719b468cc0023b8ef000b983cdec0eafe119d01f379e31d
+#5 resolve docker.io/library/python:3.10.22-slim@sha256:6ff506466f8b1e981719b468cc0023b8ef000b983cdec0eafe119d01f379e31d 0.1s done
+#5 DONE 0.1s
+
+#4 [internal] load build context
+#4 transferring context: 16.31MB 0.6s done
+#4 DONE 0.6s
+
+#6 [3/5] COPY requirements.txt .
+#6 CACHED
+
+#7 [2/5] WORKDIR /app
+#7 CACHED
+
+#8 [4/5] RUN pip install --no-cache-dir -r requirements.txt
+#8 CACHED
+
+#9 [5/5] COPY . .
+#9 DONE 0.5s
+
+#10 exporting to image
+#10 exporting layers
+#10 exporting layers 1.2s done
+#10 exporting manifest sha256:dde70021d9464dfb83f76c92fa80ab5157812caff17e3d7deeb95d5b6d8f162f 0.0s done
+#10 exporting config sha256:060567c38a68eabf7efb04d3a92230a7ba33e0428c47eb7fea13589ff4f637bd 0.0s done
+#10 exporting attestation manifest sha256:2c438058cb5ac6f4cbbac9ac85e1e2851985b26ece506f7ec2afa6b21cbbb960 0.0s done
+#10 exporting manifest list sha256:a783b14d9e781ac17803770f42379b7afa6595f4d3d3162318f29f69a5cdd85b
+#10 exporting manifest list sha256:a783b14d9e781ac17803770f42379b7afa6595f4d3d3162318f29f69a5cdd85b 0.0s done
+#10 naming to docker.io/library/house-stats:no-ignore done
+#10 unpacking to docker.io/library/house-stats:no-ignore
+#10 unpacking to docker.io/library/house-stats:no-ignore 0.6s done
+#10 DONE 1.9s
+WARNING: current commit information was not captured by the build: failed to read current commit information with git rev-parse --is-inside-work-tree
+.
+..
+.env
+.git
+.venv
+Dockerfile
+__pycache__
+app.py
+dockerignore.off
+notes.tmp
+requirements.txt
+API_KEY=fake-secret-123
+===== Build WITH .dockerignore =====
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 190B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.10.22-slim
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 201B done
+#3 DONE 0.0s
+
+#4 [1/5] FROM docker.io/library/python:3.10.22-slim@sha256:6ff506466f8b1e981719b468cc0023b8ef000b983cdec0eafe119d01f379e31d
+#4 resolve docker.io/library/python:3.10.22-slim@sha256:6ff506466f8b1e981719b468cc0023b8ef000b983cdec0eafe119d01f379e31d 0.1s done
+#4 DONE 0.1s
+
+#5 [internal] load build context
+#5 transferring context: 292B 0.1s done
+#5 DONE 0.1s
+
+#6 [2/5] WORKDIR /app
+#6 CACHED
+
+#7 [3/5] COPY requirements.txt .
+#7 CACHED
+
+#8 [4/5] RUN pip install --no-cache-dir -r requirements.txt
+#8 CACHED
+
+#9 [5/5] COPY . .
+#9 CACHED
+
+#10 exporting to image
+#10 exporting layers 0.0s done
+#10 exporting manifest sha256:fd4b5dc41cd9c0ca8d7001c8444c11acd97004242519f39599de251fd352d64c done
+#10 exporting config sha256:1f60baae00fbedc3abf5167b44981320c6bcccfe1c2109e6c6e9ce15a997c534 done
+#10 exporting attestation manifest sha256:17873953aef279cc90b59f731d9f434fc0b284a5cf738322e8b3f70d45aa7b63 0.0s done
+#10 exporting manifest list sha256:22fb9e764fd02aaed4b48553ea14d414262cbbc44268537e0d9c5527a71063c7
+#10 exporting manifest list sha256:22fb9e764fd02aaed4b48553ea14d414262cbbc44268537e0d9c5527a71063c7 0.0s done
+#10 naming to docker.io/library/house-stats:2.0 done
+#10 unpacking to docker.io/library/house-stats:2.0 0.0s done
+#10 DONE 0.2s
+WARNING: current commit information was not captured by the build: failed to read current commit information with git rev-parse --is-inside-work-tree
+.
+..
+.dockerignore
+Dockerfile
+app.py
+requirements.txt
+cat: /app/.env: No such file or directory
+Hello again from my Dockerized Python app!
+Number of houses: 5
+Average price: 292,800
+Median price: 285,000
+numpy version: 2.2.6
+===== Compare the images =====
+IMAGE                   ID             DISK USAGE   CONTENT SIZE   EXTRA
+house-stats:1.0         f285d901f9ca        285MB         67.2MB        
+house-stats:2.0         22fb9e764fd0        285MB         67.2MB        
+house-stats:no-ignore   a783b14d9e78        310MB         72.2MB        
+===== Clean up the test files and the image without .dockerignore =====
+Untagged: house-stats:no-ignore
+Deleted: sha256:a783b14d9e781ac17803770f42379b7afa6595f4d3d3162318f29f69a5cdd85b
+.
+..
+.dockerignore
+Dockerfile
+app.py
+requirements.txt

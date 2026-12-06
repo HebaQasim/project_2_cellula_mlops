@@ -1,0 +1,8 @@
+services:
+  web:
+    build: .
+    image: hello-compose:1.0
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_NAME=hello-compose

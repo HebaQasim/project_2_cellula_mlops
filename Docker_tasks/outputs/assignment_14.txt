@@ -1,0 +1,109 @@
+===== The Compose file =====
+services:
+  web:
+    build: .
+    image: hello-compose:1.0
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_NAME=hello-compose===== Build and start the service in detached mode =====
+ Image hello-compose:1.0 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 574B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 250B 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.10.22-slim
+#3 DONE 0.1s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 64B done
+#5 DONE 0.0s
+
+#6 [1/5] FROM docker.io/library/python:3.10.22-slim@sha256:6ff506466f8b1e981719b468cc0023b8ef000b983cdec0eafe119d01f379e31d
+#6 resolve docker.io/library/python:3.10.22-slim@sha256:6ff506466f8b1e981719b468cc0023b8ef000b983cdec0eafe119d01f379e31d 0.1s done
+#6 DONE 0.1s
+
+#7 [2/5] WORKDIR /app
+#7 CACHED
+
+#8 [3/5] COPY requirements.txt .
+#8 CACHED
+
+#9 [4/5] RUN pip install --no-cache-dir -r requirements.txt
+#9 CACHED
+
+#10 [5/5] COPY main.py .
+#10 CACHED
+
+#11 exporting to image
+#11 exporting layers 0.0s done
+#11 exporting manifest sha256:3c2e3c85a738a9416e22b0546d2ebf0e23e0db0254cf51ca4f3c2ac488c08d4b done
+#11 exporting config sha256:7d1be390aa1efd572a25df41e04e04001f82cd5f8abad3a4d682636b44e45042 done
+#11 exporting attestation manifest sha256:ca3a818b46425539f6299405cff86101550ee846bbc5c1e45f18d5022b6741c1
+#11 exporting attestation manifest sha256:ca3a818b46425539f6299405cff86101550ee846bbc5c1e45f18d5022b6741c1 0.0s done
+#11 exporting manifest list sha256:f19e742431b33fd6d076f3019801f94c006a2beb93d9053ccd6cf2cf1451b3ae 0.0s done
+#11 naming to docker.io/library/hello-compose:1.0 done
+#11 unpacking to docker.io/library/hello-compose:1.0 0.0s done
+#11 DONE 0.2s
+
+#12 resolving provenance for metadata file
+#12 DONE 0.0s
+ Image hello-compose:1.0 Built 
+ Container assignment_14-web-1 Starting 
+ Container assignment_14-web-1 Started 
+===== Status =====
+NAME                  IMAGE                                                                     COMMAND                  SERVICE   CREATED         STATUS         PORTS
+assignment_14-web-1   sha256:079c4c39cfa6600492bed18745294531e6c1d1e46c921a21021d8cf8595ae032   "uvicorn main:app --…"   web       3 minutes ago   Up 2 seconds   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+===== The app answers on host port 8000 =====
+{"message":"Hello from FastAPI running with Docker Compose","app":"hello-compose"}
+{"status":"ok"}
+===== Logs =====
+web-1  | INFO:     Started server process [1]
+web-1  | INFO:     Waiting for application startup.
+web-1  | INFO:     Application startup complete.
+web-1  | INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+web-1  | INFO:     172.18.0.1:52720 - "GET / HTTP/1.1" 200 OK
+web-1  | INFO:     172.18.0.1:52734 - "GET /health HTTP/1.1" 200 OK
+web-1  | INFO:     172.18.0.1:49356 - "GET /docs HTTP/1.1" 200 OK
+web-1  | INFO:     172.18.0.1:49356 - "GET /openapi.json HTTP/1.1" 200 OK
+web-1  | INFO:     Shutting down
+web-1  | INFO:     Waiting for application shutdown.
+web-1  | INFO:     Application shutdown complete.
+web-1  | INFO:     Finished server process [1]
+web-1  | INFO:     Started server process [1]
+web-1  | INFO:     Waiting for application startup.
+web-1  | INFO:     Application startup complete.
+web-1  | INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+web-1  | INFO:     172.18.0.1:38050 - "GET / HTTP/1.1" 200 OK
+web-1  | INFO:     172.18.0.1:38058 - "GET /health HTTP/1.1" 200 OK
+===== The network Compose created =====
+NETWORK ID     NAME                    DRIVER    SCOPE
+966b01611d68   assignment_14_default   bridge    local
+7c3097648980   bridge                  bridge    local
+eded312d2b89   host                    host      local
+8ba82084452d   none                    null      local
+===== Stop the service =====
+ Container assignment_14-web-1 Stopping 
+ Container assignment_14-web-1 Stopped 
+NAME                  IMAGE                                                                     COMMAND                  SERVICE   CREATED         STATUS                              PORTS
+assignment_14-web-1   sha256:079c4c39cfa6600492bed18745294531e6c1d1e46c921a21021d8cf8595ae032   "uvicorn main:app --…"   web       3 minutes ago   Exited (0) Less than a second ago   
+===== down removes the containers and the network =====
+ Container assignment_14-web-1 Stopping 
+ Container assignment_14-web-1 Stopped 
+ Container assignment_14-web-1 Removing 
+ Container assignment_14-web-1 Removed 
+ Network assignment_14_default Removing 
+ Network assignment_14_default Removed 
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
+NETWORK ID     NAME      DRIVER    SCOPE
+7c3097648980   bridge    bridge    local
+eded312d2b89   host      host      local
+8ba82084452d   none      null      local

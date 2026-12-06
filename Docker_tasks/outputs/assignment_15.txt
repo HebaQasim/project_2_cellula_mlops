@@ -1,0 +1,20 @@
+===== Resources of my machine =====
+12
+               total        used        free      shared  buff/cache   available
+Mem:           3.7Gi       1.2Gi       1.7Gi       3.0Mi       755Mi       2.3Gi
+Swap:          1.0Gi       4.0Mi       1.0Gi
+===== Run a container with a memory limit and a CPU limit =====
+b0ced4e0dc68cf3a0a3d0504fa19df86c77eb8cec145bb2037ece770b2e7d5d0
+===== Resource usage =====
+CONTAINER ID   NAME      CPU %     MEM USAGE / LIMIT   MEM %     NET I/O       BLOCK I/O    PIDS
+b0ced4e0dc68   limited   49.46%    104.9MiB / 256MiB   40.99%    806B / 126B   0B / 205kB   1
+===== The configured limits =====
+Memory: 268435456  NanoCpus: 500000000
+===== Stop the container =====
+limited
+CONTAINER ID   IMAGE                 COMMAND                  CREATED              STATUS                            PORTS     NAMES
+b0ced4e0dc68   python:3.10.22-slim   "python /app/stress.…"   About a minute ago   Exited (137) About a minute ago             limited
+limited
+===== Going over the memory limit =====
+OOMKilled: true  ExitCode: 137
+too-small

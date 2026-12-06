@@ -1,0 +1,92 @@
+===== The application files =====
+numpy==2.2.6import numpy as np
+
+prices = np.array([250000, 310000, 199000, 420000, 285000])
+
+print("Hello again from my Dockerized Python app!")
+print("Number of houses:", len(prices))
+print(f"Average price: {prices.mean():,.0f}")
+print(f"Median price: {np.median(prices):,.0f}")
+print("numpy version:", np.__version__)
+FROM python:3.10.22-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY app.py .
+
+CMD ["python", "app.py"]
+===== On my machine: numpy is not installed =====
+Traceback (most recent call last):
+  File "/home/heba/project_2_cellula_mlops/Docker_tasks/assignment_11/app.py", line 1, in <module>
+    import numpy as np
+ModuleNotFoundError: No module named 'numpy'
+===== Build the image =====
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 195B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.10.22-slim
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 63B done
+#4 DONE 0.0s
+
+#5 [1/5] FROM docker.io/library/python:3.10.22-slim@sha256:6ff506466f8b1e981719b468cc0023b8ef000b983cdec0eafe119d01f379e31d
+#5 resolve docker.io/library/python:3.10.22-slim@sha256:6ff506466f8b1e981719b468cc0023b8ef000b983cdec0eafe119d01f379e31d 0.1s done
+#5 DONE 0.1s
+
+#6 [3/5] COPY requirements.txt .
+#6 CACHED
+
+#7 [4/5] RUN pip install --no-cache-dir -r requirements.txt
+#7 CACHED
+
+#8 [2/5] WORKDIR /app
+#8 CACHED
+
+#9 [5/5] COPY app.py .
+#9 CACHED
+
+#10 exporting to image
+#10 exporting layers 0.0s done
+#10 exporting manifest sha256:ab21679926d012ab86553236eb557a749ef2c2c2a5112cdca8e7e5b042d01a90 done
+#10 exporting config sha256:9ea5d55397c7c994126734e0a31cbee09a7a06f6f2ea186820c3cc8a15564013 done
+#10 exporting attestation manifest sha256:ef399aad57b628712215cb6c6442af8119e55d476a65f95b981db79b0cbd2cce
+#10 exporting attestation manifest sha256:ef399aad57b628712215cb6c6442af8119e55d476a65f95b981db79b0cbd2cce 0.0s done
+#10 exporting manifest list sha256:f285d901f9ca54fde6188e2b472a8fbbde40cfc82e6103e39e8bba91fe90c3bd 0.0s done
+#10 naming to docker.io/library/house-stats:1.0 done
+#10 unpacking to docker.io/library/house-stats:1.0 0.0s done
+#10 DONE 0.2s
+===== Run the application in a container =====
+Hello again from my Dockerized Python app!
+Number of houses: 5
+Average price: 292,800
+Median price: 285,000
+numpy version: 2.2.6
+===== Layers: pip install is the big one =====
+IMAGE          CREATED          CREATED BY                                      SIZE      COMMENT
+f285d901f9ca   28 minutes ago   CMD ["python" "app.py"]                         0B        buildkit.dockerfile.v0
+<missing>      28 minutes ago   COPY app.py . # buildkit                        12.3kB    buildkit.dockerfile.v0
+<missing>      29 minutes ago   RUN /bin/sh -c pip install --no-cache-dir -r…   79.4MB    buildkit.dockerfile.v0
+<missing>      29 minutes ago   COPY requirements.txt . # buildkit              12.3kB    buildkit.dockerfile.v0
+<missing>      59 minutes ago   WORKDIR /app                                    8.19kB    buildkit.dockerfile.v0
+<missing>      2 months ago     CMD ["python3"]                                 0B        buildkit.dockerfile.v0
+<missing>      2 months ago     RUN /bin/sh -c set -eux;  for src in idle3 p…   16.4kB    buildkit.dockerfile.v0
+<missing>      2 months ago     RUN /bin/sh -c set -eux;   savedAptMark="$(a…   46MB      buildkit.dockerfile.v0
+<missing>      2 months ago     ENV PYTHON_SHA256=c61fe9b1a1a7ec2a0b0388e664…   0B        buildkit.dockerfile.v0
+<missing>      2 months ago     ENV PYTHON_VERSION=3.10.22                      0B        buildkit.dockerfile.v0
+<missing>      2 months ago     ENV GPG_KEY=A035C8C19219BA821ECEA86B64E628F8…   0B        buildkit.dockerfile.v0
+<missing>      2 months ago     RUN /bin/sh -c set -eux;  apt-get update;  a…   4.94MB    buildkit.dockerfile.v0
+<missing>      2 months ago     ENV LANG=C.UTF-8                                0B        buildkit.dockerfile.v0
+<missing>      2 months ago     ENV PATH=/usr/local/bin:/usr/local/sbin:/usr…   0B        buildkit.dockerfile.v0
+<missing>      2 months ago     # debian.sh --arch 'amd64' out/ 'trixie' '@1…   87.7MB    debuerreotype 0.17

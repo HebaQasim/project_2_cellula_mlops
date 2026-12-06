@@ -1,0 +1,103 @@
+web
+my-net
+===== Create a user-defined bridge network =====
+0c7fbf4557ed6ce997fb0b6f5403caf68a6f0ea8d37b17cc618ad888e0bf0ee6
+NETWORK ID     NAME      DRIVER    SCOPE
+7c3097648980   bridge    bridge    local
+eded312d2b89   host      host      local
+0c7fbf4557ed   my-net    bridge    local
+8ba82084452d   none      null      local
+===== Run the web server on it, without publishing a port =====
+311ffed6de634fd5a0d625ab5d763a5c9e773d37731c8a2a5272c10c6d3ce3f3
+CONTAINER ID   IMAGE     COMMAND                  CREATED         STATUS         PORTS     NAMES
+311ffed6de63   nginx     "/docker-entrypoint.…"   3 seconds ago   Up 2 seconds   80/tcp    web
+===== The network and the container's IP =====
+[
+    {
+        "Name": "my-net",
+        "Id": "0c7fbf4557ed6ce997fb0b6f5403caf68a6f0ea8d37b17cc618ad888e0bf0ee6",
+        "Created": "2026-12-06T20:44:55.151531329+02:00",
+        "Scope": "local",
+        "Driver": "bridge",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+            "Driver": "default",
+            "Options": {},
+            "Config": [
+                {
+                    "Subnet": "172.18.0.0/16",
+                    "Gateway": "172.18.0.1"
+                }
+            ]
+        },
+        "Internal": false,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+            "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {},
+        "Labels": {},
+        "Containers": {
+            "311ffed6de634fd5a0d625ab5d763a5c9e773d37731c8a2a5272c10c6d3ce3f3": {
+                "Name": "web",
+                "EndpointID": "9377c912a21277bd2ba83ab725e282f58364a523170788504f6fb9d6b7a465c9",
+                "MacAddress": "4a:b3:01:0d:d4:67",
+                "IPv4Address": "172.18.0.2/16",
+                "IPv6Address": ""
+            }
+        },
+        "Status": {
+            "IPAM": {
+                "Subnets": {
+                    "172.18.0.0/16": {
+                        "IPsInUse": 4,
+                        "DynamicIPsAvailable": 65532
+                    }
+                }
+            }
+        }
+    }
+]
+===== The client finds web by its name =====
+PING web (172.18.0.2): 56 data bytes
+64 bytes from 172.18.0.2: seq=0 ttl=64 time=1.039 ms
+
+--- web ping statistics ---
+1 packets transmitted, 1 packets received, 0% packet loss
+round-trip min/avg/max = 1.039/1.039/1.039 ms
+===== The client gets the page from http://web =====
+<!DOCTYPE html>
+<html>
+<head>
+<title>Welcome to nginx!</title>
+<style>
+html { color-scheme: light dark; }
+body { width: 35em; margin: 0 auto;
+font-family: Tahoma, Verdana, Arial, sans-serif; }
+</style>
+</head>
+<body>
+<h1>Welcome to nginx!</h1>
+<p>If you see this page, nginx is successfully installed and working.
+Further configuration is required for the web server, reverse proxy, 
+API gateway, load balancer, content cache, or other features.</p>
+
+<p>For online documentation and support please refer to
+<a href="https://nginx.org/">nginx.org</a>.<br/>
+To engage with the community please visit
+<a href="https://community.nginx.org/">community.nginx.org</a>.<br/>
+For enterprise grade support, professional services, additional 
+security features and capabilities please refer to
+<a href="https://f5.com/nginx">f5.com/nginx</a>.</p>
+
+<p><em>Thank you for using nginx.</em></p>
+</body>
+</html>
+===== A client on the default bridge network cannot find web =====
+wget: bad address 'web'
+===== Clean up =====
+web
+my-net

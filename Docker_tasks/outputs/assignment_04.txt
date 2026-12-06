@@ -1,0 +1,51 @@
+web-8080
+===== Run nginx with host port 8080 mapped to container port 80 =====
+87b4fbb18a201034840c9fa0df7f51a0a5643434a1e36b6f1bba600d57eff51c
+CONTAINER ID   IMAGE     COMMAND                  CREATED          STATUS          PORTS                                     NAMES
+87b4fbb18a20   nginx     "/docker-entrypoint.…"   2 seconds ago    Up 2 seconds    0.0.0.0:8080->80/tcp, [::]:8080->80/tcp   web-8080
+cc16065a489d   nginx     "/docker-entrypoint.…"   19 minutes ago   Up 19 minutes   80/tcp                                    my-nginx
+===== Request through host port 8080 =====
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0   896    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+HTTP/1.1 200 OK
+Server: nginx/1.31.10
+Date: Sat, 05 Dec 2026 22:03:03 GMT
+Content-Type: text/html
+Content-Length: 896
+Last-Modified: Thu, 19 Nov 2026 16:56:13 GMT
+Connection: keep-alive
+ETag: "6aff2a2d-380"
+Accept-Ranges: bytes
+
+<title>Welcome to nginx!</title>
+===== The last requests in the nginx logs =====
+172.17.0.1 - - [05/Dec/2026:22:03:03 +0000] "HEAD / HTTP/1.1" 200 0 "-" "curl/7.81.0" "-"
+172.17.0.1 - - [05/Dec/2026:22:03:03 +0000] "GET / HTTP/1.1" 200 896 "-" "curl/7.81.0" "-"
+===== Stop and remove the container =====
+web-8080
+web-8080
+===== Port 8080 is closed now =====
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+curl: (7) Failed to connect to localhost port 8080 after 2 ms: Connection refused
+===== Repeat with host port 9090 =====
+b94e43ca39996fe16749809c7e68d0881ad64251a8fdd7d397eb7784f475021a
+CONTAINER ID   IMAGE     COMMAND                  CREATED          STATUS          PORTS                                     NAMES
+b94e43ca3999   nginx     "/docker-entrypoint.…"   3 seconds ago    Up 2 seconds    0.0.0.0:9090->80/tcp, [::]:9090->80/tcp   web-9090
+cc16065a489d   nginx     "/docker-entrypoint.…"   19 minutes ago   Up 19 minutes   80/tcp                                    my-nginx
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0   896    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+HTTP/1.1 200 OK
+Server: nginx/1.31.10
+Date: Sat, 05 Dec 2026 22:03:08 GMT
+Content-Type: text/html
+Content-Length: 896
+Last-Modified: Thu, 19 Nov 2026 16:56:13 GMT
+Connection: keep-alive
+ETag: "6aff2a2d-380"
+Accept-Ranges: bytes
+
+<title>Welcome to nginx!</title>

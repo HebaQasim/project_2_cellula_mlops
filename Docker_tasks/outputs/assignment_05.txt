@@ -1,0 +1,40 @@
+===== create: make the container without starting it =====
+4626a793697a84197084d9134222cdc42444dfafc357e3ac35213b12a0274379
+CONTAINER ID   IMAGE     COMMAND       CREATED        STATUS    PORTS     NAMES
+4626a793697a   ubuntu    "/bin/bash"   1 second ago   Created             my-ubuntu
+===== start: run it in the background =====
+my-ubuntu
+CONTAINER ID   IMAGE     COMMAND       CREATED        STATUS                  PORTS     NAMES
+4626a793697a   ubuntu    "/bin/bash"   1 second ago   Up Less than a second             my-ubuntu
+===== exec: basic Linux commands inside the container =====
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="26.04"
+VERSION="26.04.1 LTS (Resolute Raccoon)"
+VERSION_CODENAME=resolute
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=resolute
+LOGO=ubuntu-logo
+6.6.87.2-microsoft-standard-WSL2
+root
+4626a793697a
+32
+hello from heba
+===== restart: stop and start again =====
+my-ubuntu
+hello from heba
+===== logs: what PID 1 printed =====
+[?2004h]0;root@4626a793697a: /root@4626a793697a:/# ===== rm does not work while the container is running =====
+Error response from daemon: cannot remove container "my-ubuntu": container is running: stop the container before removing or force remove
+===== stop, then check the status =====
+my-ubuntu
+CONTAINER ID   IMAGE     COMMAND       CREATED          STATUS                                PORTS     NAMES
+4626a793697a   ubuntu    "/bin/bash"   26 seconds ago   Exited (137) Less than a second ago             my-ubuntu
+===== rm: remove the container =====
+my-ubuntu
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES

@@ -1,0 +1,30 @@
+my-data
+===== Create a named volume =====
+my-data
+DRIVER    VOLUME NAME
+local     my-data
+===== Inspect the volume =====
+[
+    {
+        "CreatedAt": "2026-12-06T11:19:52+02:00",
+        "Driver": "local",
+        "Labels": null,
+        "Mountpoint": "/var/lib/docker/volumes/my-data/_data",
+        "Name": "my-data",
+        "Options": null,
+        "Scope": "local"
+    }
+]
+===== First container: mount the volume at /data and write a file =====
+saved by the first container
+===== The mount in the container configuration =====
+[{"Type":"volume","Name":"my-data","Source":"/var/lib/docker/volumes/my-data/_data","Destination":"/data","Driver":"local","Mode":"z","RW":true,"Propagation":""}]
+===== Remove the first container =====
+writer
+===== Second container: same volume, the file is still there =====
+saved by the first container
+saved by the first container
+added by the second container
+===== The file on my machine, outside any container (needs sudo) =====
+saved by the first container
+added by the second container
