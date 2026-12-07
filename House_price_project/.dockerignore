@@ -1,0 +1,15 @@
+# Virtual environment and Python cache
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Data, experiments and DVC files (the image only needs the trained model)
+data/
+.dvc/
+mlruns/
+mlflow.db
+reports/
+
+# Secrets
+.env
