@@ -1,0 +1,77 @@
+Rows and columns: (4600, 18)
+
+Column types:
+date              object
+price            float64
+bedrooms         float64
+bathrooms        float64
+sqft_living        int64
+sqft_lot           int64
+floors           float64
+waterfront         int64
+view               int64
+condition          int64
+sqft_above         int64
+sqft_basement      int64
+yr_built           int64
+yr_renovated       int64
+street            object
+city              object
+statezip          object
+country           object
+dtype: object
+
+Missing values in each column:
+date             0
+price            0
+bedrooms         0
+bathrooms        0
+sqft_living      0
+sqft_lot         0
+floors           0
+waterfront       0
+view             0
+condition        0
+sqft_above       0
+sqft_basement    0
+yr_built         0
+yr_renovated     0
+street           0
+city             0
+statezip         0
+country          0
+dtype: int64
+
+Price summary:
+count    4.600000e+03
+mean     5.519630e+05
+std      5.638347e+05
+min      0.000000e+00
+25%      3.228750e+05
+50%      4.609435e+05
+75%      6.549625e+05
+max      2.659000e+07
+Name: price, dtype: float64
+
+Houses with price 0: 49
+
+Number of different cities: 44
+Countries: ['USA']
+
+Correlation of each numeric column with price:
+price            1.000000
+sqft_living      0.430410
+sqft_above       0.367570
+bathrooms        0.327110
+view             0.228504
+sqft_basement    0.210427
+bedrooms         0.200336
+floors           0.151461
+waterfront       0.135648
+sqft_lot         0.050451
+condition        0.034915
+yr_built         0.021857
+yr_renovated    -0.028774
+Name: price, dtype: float64
+
+Saved the plot to reports/price_distribution.png

@@ -1,0 +1,14 @@
+# All settings of the project in one place.
+# Change a value here instead of changing the code.
+
+data:
+  test_size: 0.2      # 20% of the houses go to the test set
+  random_state: 42    # fixed seed: the same split on every run
+  max_price: 2000000     # null = keep all prices, a number = remove houses above it
+
+train:
+  experiment_name: house-price-prediction
+  model: linear_regression   # linear_regression or random_forest
+  n_estimators: 100          # random_forest only: number of trees
+  max_depth: 10              # random_forest only: how deep each tree can grow
+  random_state: 42           # fixed seed for the random forest

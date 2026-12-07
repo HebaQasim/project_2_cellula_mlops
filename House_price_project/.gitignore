@@ -1,0 +1,9 @@
+# Python virtual environment
+.venv/
+
+# MLflow tracking data (stays on this machine; screenshots in reports/ are the evidence)
+mlflow.db
+mlruns/
+
+# Extra files Windows adds when copying files into WSL
+*:Zone.Identifier
