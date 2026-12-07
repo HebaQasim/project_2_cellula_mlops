@@ -1,8 +1,123 @@
-# House Price Prediction - Reproducible ML Project
+# House Price Prediction - From a Reproducible Pipeline to a Deployable API
 
-A house price model built to practice the MLOps workflow: tracking experiments with MLflow, versioning data with DVC, and making every result reproducible.
+A house price model built in two steps of the Cellula MLOps internship:
 
-The model is kept simple on purpose. The focus of this project is on how the work is tracked, versioned and reproduced.
+- **Week 1:** a reproducible ML workflow. Experiments are tracked with MLflow, data is versioned with DVC, and a DVC pipeline rebuilds every result.
+- **Week 2:** the trained model is served through a FastAPI app with Pydantic validation, packed in a Docker image, and checked by an automated Pytest suite.
+
+The model is kept simple on purpose (Linear Regression). The focus of this project is on how the work is tracked, served, packaged and tested.
+
+## Quick start with Docker
+
+```bash
+docker build -t house-price-api:1.0 .
+docker run -d --name house-api -p 8000:8000 house-price-api:1.0
+```
+
+Open http://localhost:8000/docs to use the Swagger UI, or send the example house from the terminal:
+
+```bash
+curl -s -X POST localhost:8000/predict -H "Content-Type: application/json" -d @sample_house.json
+```
+
+Response:
+
+```json
+{"predicted_price": 500106.82}
+```
+
+Only Docker is needed on the machine. The image has Python 3.10, the libraries, the code and the trained model.
+
+## Prediction API (FastAPI)
+
+| Method | Path | Input | Output |
+|---|---|---|---|
+| GET | `/health` | nothing | `{"status": "ok"}` |
+| POST | `/predict` | one house | `{"predicted_price": 500106.82}` |
+| POST | `/predict/batch` | a list of houses | a list of predicted prices, in the same order |
+
+Request body for one house (the same as `sample_house.json`):
+
+```json
+{
+  "bedrooms": 3,
+  "bathrooms": 2.0,
+  "sqft_living": 1800,
+  "sqft_lot": 5000,
+  "floors": 1.0,
+  "waterfront": 0,
+  "view": 0,
+  "condition": 3,
+  "sqft_above": 1800,
+  "sqft_basement": 0,
+  "yr_built": 1990,
+  "yr_renovated": 0,
+  "city": "Seattle"
+}
+```
+
+Prices are in USD.
+
+### How a request is handled
+
+1. **Pydantic** (`app/schemas.py`) checks every field: required fields, types and allowed ranges.
+2. **`prepare_input`** (`src/data_preprocessing.py`) turns the house into the 56 columns the model was trained on.
+3. **`predict_price`** (`src/predict.py`) gets the price from `models/model.pkl`. The model is loaded once, when the app starts.
+
+Step 2 is needed because the model was trained on 12 number columns and 44 one-hot city columns (`city_Seattle`, `city_Kent`, ...). A user sends one city name, so `pd.get_dummies` on one house makes only one city column, 13 columns in total, and the model rejects it. `prepare_input` uses `reindex` to add the missing city columns as 0 and to put all the columns in the training order.
+
+### Input validation
+
+| Rule | Bad value | Response |
+|---|---|---|
+| All 13 fields are required | no `city` | 422, type `missing` |
+| Numbers must be numbers | `"bedrooms": "three"` | 422, type `float_parsing` |
+| `sqft_living` and `sqft_lot` must be above 0 | `"sqft_living": -50` | 422, type `greater_than` |
+| `condition` 1 to 5, `view` 0 to 4, `waterfront` 0 or 1, `floors` 1 to 4 | `"condition": 9` | 422 |
+| `city` must be one of the 44 cities the model knows | `"city": "Paris"` | 422, `"Unknown city: Paris"` |
+
+Pydantic errors return a list of problems, each with the field name in `loc`. An unknown city is found later, in `prepare_input`, and the endpoint turns its `ValueError` into a 422 with one message.
+So a wrong input never reaches the model, and it never causes a 500 server error.
+
+### Run the API without Docker
+
+```bash
+source .venv/bin/activate
+uvicorn app.main:app --reload
+```
+
+Then open http://localhost:8000/docs. The example in "Try it out" is a valid house.
+
+## Docker
+
+What the `Dockerfile` does, and why:
+
+- Starts from `python:3.10.22-slim`, a pinned tag with the same Python version that was used for training.
+- Installs only `requirements-api.txt`: the 8 libraries the API needs. MLflow, DVC, matplotlib and pytest are for training and testing, so they are not in the image. The image is 656 MB on disk (149 MB compressed), which is smaller than the full virtual environment alone (870 MB).
+- Uses `scikit-learn==1.7.2`, the same version that saved `model.pkl`, so the pickle loads correctly.
+- Copies and installs `requirements-api.txt` before the code, so a change in the code does not reinstall the libraries (build cache).
+- Copies only `src/`, `app/` and `models/model.pkl`. The `.dockerignore` keeps `.venv`, the data, the MLflow runs and the reports out of the build context, so only 19 kB is sent to Docker.
+- Runs uvicorn with `--host 0.0.0.0`, because requests reach the container from Docker's network (`172.17.0.1` in the logs), not from its own localhost.
+
+The image was also built from a fresh clone of this repository, to check that everything the build needs is in Git.
+
+## Tests (Pytest)
+
+```bash
+pytest -v
+```
+
+20 tests, all passing:
+
+| File | What it tests |
+|---|---|
+| `tests/conftest.py` | Shared fixtures: a valid house, the loaded model, its feature names, and a FastAPI `TestClient` |
+| `tests/test_preprocessing.py` | `clean_data`: removes price 0 and prices above `max_price`, drops the unused columns, one-hot encodes `city`. `prepare_input`: 56 columns in the training order, only the house's city is 1, the numbers are kept, an unknown city is rejected |
+| `tests/test_model.py` | `predict_price`: returns a float, in a realistic range, the expected value (500,106.82) for the sample house, depends on the city, rejects an unknown city. The endpoints: health, a valid house, an unknown city, a negative area, a missing field, a wrong type, and a batch of two houses |
+
+The expected value test also protects the model: if the model is retrained and its predictions change, this test fails.
+
+The two warnings in the pytest output come from inside FastAPI and Starlette (deprecation notices). They are not from this project's code.
 
 ## Dataset
 
@@ -23,26 +138,40 @@ What the data exploration found (`src/explore_data.py`, full output in `reports/
 ## Project structure
 
 ```
-Reproducible_ml_project/
+House_price_project/
+├── app/
+│   ├── main.py               # FastAPI app: /health, /predict, /predict/batch
+│   └── schemas.py            # Pydantic models for the request and the response
 ├── config/
 │   └── params.yaml           # all settings: split, seed, model, max_price
 ├── data/
 │   ├── raw/data.csv.dvc      # DVC pointer to the raw data (hash of data.csv)
 │   └── processed/            # train.csv and test.csv, made by the pipeline
-├── models/                   # model.pkl and run_id.txt, made by the pipeline
+├── models/
+│   └── model.pkl             # the trained model, made by the pipeline and kept in Git for Docker
 ├── reports/                  # metrics, plots and screenshots
 ├── src/
 │   ├── explore_data.py       # data exploration
-│   ├── data_preprocessing.py # cleaning and train/test split
+│   ├── data_preprocessing.py # cleaning, train/test split, and prepare_input for one house
+│   ├── predict.py            # loads the model and predicts the price of one house
 │   ├── train.py              # training + MLflow logging
 │   └── evaluate.py           # metrics, plot + MLflow logging
+├── tests/
+│   ├── __init__.py
+│   ├── conftest.py           # shared fixtures
+│   ├── test_preprocessing.py
+│   └── test_model.py
+├── .dockerignore
+├── Dockerfile
 ├── dvc.yaml                  # the pipeline stages
 ├── dvc.lock                  # hashes of all inputs and outputs of the last run
 ├── main.py                   # runs the whole pipeline
-└── requirements.txt          # pinned library versions
+├── requirements.txt          # all pinned libraries: training, API and tests
+├── requirements-api.txt      # only the libraries the API needs (used by Docker)
+└── sample_house.json         # an example request for /predict
 ```
 
-## How to run
+## Train the model again (DVC pipeline)
 
 1. Create a virtual environment (Python 3.10) and install the libraries:
 
@@ -82,6 +211,9 @@ The current settings in `config/params.yaml` are the final ones: Linear Regressi
 | evaluate | `src/evaluate.py` | `test.csv`, `model.pkl`, `run_id.txt` | `metrics.json`, `actual_vs_predicted.png` |
 
 DVC saves the hash of every input and output in `dvc.lock`, so `dvc repro` only reruns the stages whose inputs changed.
+For example, adding `prepare_input` to `src/data_preprocessing.py` made DVC run the preprocess stage again. It produced the same train and test files, so DVC skipped training and evaluation.
+
+`model.pkl` has `cache: false` in `dvc.yaml`, like `metrics.json`. DVC still knows that it is an output of the pipeline, but Git stores it, so the Docker image can be built from a fresh clone. The model is only 2.6 kB. The data stays in DVC.
 
 Preprocessing steps:
 
@@ -127,7 +259,7 @@ Comparing the runs in the MLflow UI:
 
 The raw data is tracked with `dvc add`. Git only keeps `data/raw/data.csv.dvc`, which holds the md5 hash of the file, and the file itself is stored in the DVC cache.
 
-Two data versions were made by changing `max_price` in `config/params.yaml`. Each version is a git commit with a tag:
+Two data versions were made by changing `max_price` in `config/params.yaml`. Each version is a git commit with a tag. The tags are in the week 1 repository, [project_1_cellula_mlops](https://github.com/HebaQasim/project_1_cellula_mlops), where this project started.
 
 | Version | Git tag | max_price | Houses after cleaning | Train / Test |
 |---|---|---|---|---|
@@ -149,13 +281,13 @@ Actual vs predicted prices (v2):
 
 ![Actual vs predicted](reports/actual_vs_predicted.png)
 
-### Retrieving a previous version
+### Retrieving a previous version (in the week 1 repository)
 
 ```bash
 git checkout data-v1   # code, params, dvc.lock and metrics go back to v1
 dvc checkout           # data and model go back to v1, from the DVC cache
 
-git checkout master    # back to the latest version
+git checkout main      # back to the latest version
 dvc checkout
 ```
 
@@ -169,23 +301,25 @@ Going back to v2:
 
 ![Back to v2](reports/dvc_back_to_v2.png)
 
-Note: this works here because the DVC cache has both versions. On a fresh clone without a DVC remote, run `dvc repro` after `git checkout data-v1` to rebuild v1 from the raw data.
+Note: this works there because the DVC cache has both versions. On a fresh clone without a DVC remote, run `dvc repro` after `git checkout data-v1` to rebuild v1 from the raw data.
 
 ## Reproducibility
 
 - Fixed seeds: `random_state: 42` for the train/test split and for the Random Forest.
 - All settings are in `config/params.yaml`, not inside the code.
-- Library versions are pinned in `requirements.txt` (Python 3.10).
+- Library versions are pinned in `requirements.txt` (Python 3.10), and `requirements-api.txt` uses the same versions.
 - The DVC pipeline and `dvc.lock` record exactly which data, code and settings produced each result.
+- The same house gets the same price in the virtual environment and in the Docker container (500,106.82 for `sample_house.json`).
 
 Running `dvc repro` again with the same settings gave exactly the same metrics (MAE 131,458.59, RMSE 218,879.58). DVC also restored the trained model from its run cache instead of training it again.
 
 ## Notes
 
-- The MLflow tracking data (`mlflow.db`, `mlruns/`) is not in the repository. It is about 80 MB because it keeps a copy of every trained model, and it contains paths that only work on my machine. The screenshots in `reports/` show the runs instead.
-- There is no DVC remote, so the data and models are only in the local DVC cache.
+- The MLflow tracking data (`mlflow.db`, `mlruns/`) is not in the repository. It keeps a copy of every trained model, and it contains paths that only work on my machine. The screenshots in `reports/` show the runs instead.
+- There is no DVC remote, so the data is only in the local DVC cache. The trained model is in Git (see the Pipeline section).
 
 ## Next steps
 
 - Add the zip code from `statezip` as a feature. It gives a more exact location than `city`, and location is a big part of a house price.
 - Add a DVC remote (for example Google Drive) so the data versions can be shared with `dvc push` and `dvc pull`.
+- Run the tests automatically on every push with GitHub Actions, and build the Docker image only if they pass.

@@ -1,6 +1,6 @@
 # Project 2 - Cellula MLOps Internship
 
-Week 2 work: the Docker assignments.
+Week 2 work: the Docker assignments and the House Price prediction API.
 
 ## Docker tasks
 
@@ -27,3 +27,9 @@ The explanations that each assignment asks for are written as comments at the to
 | 15 | Set resource limits and inspect usage | `assignment_15.sh` | `assignment_15/` |
 
 Environment: Windows 11, Ubuntu 22.04.5 LTS on WSL2, Docker Engine 29.10.1.
+
+
+## House price project
+
+`House_price_project/` continues the week 1 House Price Prediction project. The trained model is now served with FastAPI and Pydantic validation, packed in a Docker image, and tested with Pytest (20 tests).
+See [House_price_project/README.md](House_price_project/README.md) for how to run it.
